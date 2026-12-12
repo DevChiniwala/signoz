@@ -83,3 +83,14 @@ func TestTemplateExpander_WithVariableSyntax(t *testing.T) {
 	}
 	require.Equal(t, "test my-service exceeds 100 and observed at 200", result)
 }
+
+func TestTemplateExpander_TitleFunction(t *testing.T) {
+	defs := "{{$labels := .Labels}}{{$value := .Value}}{{$threshold := .Threshold}}"
+	data := AlertTemplateData(map[string]string{"service.name": "payment gateway"}, "200", "100")
+	expander := NewTemplateExpander(context.Background(), defs+`{{$service.name | title}}`, "test", data, nil)
+	result, err := expander.Expand()
+	if err != nil {
+		t.Fatal(err)
+	}
+	require.Equal(t, "Payment Gateway", result)
+}
